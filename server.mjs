@@ -190,58 +190,30 @@ async function main() {
             httpsServer.listen(443, () => logger.info("HTTPS Proxy Server listening on port 443"));
         }
 
-        let shutdownInvocation = 0;
         const shutdown = async signal => {
             const t0 = Date.now();
-            const invocation = ++shutdownInvocation;
-            /** @param {string} message @param {string} hypothesisId @param {Record<string, unknown>} [extra] */
-            const dbg = (message, hypothesisId, extra = {}) => {
-                // #region agent log
-                fetch("http://127.0.0.1:7264/ingest/41b103da-6258-4e05-b5ff-6d1a76fe4cff", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json", "X-Debug-Session-Id": "bfb84f" },
-                    body: JSON.stringify({
-                        sessionId: "bfb84f",
-                        runId: "pre-fix",
-                        hypothesisId,
-                        location: "server.mjs:shutdown",
-                        message,
-                        data: { signal, invocation, ms: Date.now() - t0, ...extra },
-                        timestamp: Date.now()
-                    })
-                }).catch(() => {});
-                // #endregion
-            };
-
-            dbg("shutdown_enter", "A");
 
             logger.info({ signal }, "Shutdown signal received. Closing servers...");
 
             stopDdns();
-            dbg("after_stopDdns", "E");
             if (healthCheckService) {
                 healthCheckService.stop();
             }
             if (tlsService) {
                 tlsService.stop();
             }
-            dbg("after_sync_stops_before_management", "D");
 
             await managementServer.stop();
-            dbg("after_management_stop", "B");
 
             if (httpServer) {
                 httpServer.close();
             }
-            dbg("after_http_close_called", "C");
 
             if (httpsServer) {
                 httpsServer.close(() => {
-                    dbg("https_close_callback", "C", { totalMs: Date.now() - t0 });
-                    logger.info("HTTPS Proxy Server closed. Exiting.");
+                    logger.info({ totalMs: Date.now() - t0 }, "HTTPS Proxy Server closed. Exiting.");
                     process.exit(0);
                 });
-                dbg("after_https_close_called", "C");
             } else {
                 logger.info("Exiting.");
                 process.exit(0);
