@@ -6,7 +6,7 @@
   "dependencies": {
     "@javagt/express-easy-auth": "^2.0.0",
     "express": "^5.2.1",
-    "express-rate-limit": "^8.3.2",
+    "express-rate-limit": "^8.6.1",
     "is-loopback-addr": "^2.0.2",
     "pino": "^10.3.1"
   },
