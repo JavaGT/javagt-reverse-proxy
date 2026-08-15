@@ -7,7 +7,7 @@
     "@javagt/express-easy-auth": "^2.0.0",
     "express": "^5.2.1",
     "express-rate-limit": "^8.3.2",
-    "is-loopback-addr": "^2.0.2",
+    "is-loopback-addr": "^2.1.0",
     "pino": "^10.3.1"
   },
   "name": "reverse-proxy",
